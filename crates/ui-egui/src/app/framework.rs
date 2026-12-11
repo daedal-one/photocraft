@@ -260,18 +260,18 @@ fn suite_size(density: UiDensity) -> Size {
     }
 }
 
-/// PhotoCraft's theme in the dark mode when nobody chose one: Pro (Medium Gray).
-const DEFAULT_DARK: &str = "craft.artcraft";
-/// PhotoCraft's theme in the light mode when nobody chose one: Pro (Light).
-const DEFAULT_LIGHT: &str = "craft.pro";
+/// PhotoCraft's theme in the dark mode when nobody chose one: COSMIC.
+const DEFAULT_DARK: &str = "craft.cosmic";
+/// PhotoCraft's theme in the light mode when nobody chose one: COSMIC.
+const DEFAULT_LIGHT: &str = "craft.cosmic";
 
-/// What PhotoCraft shows for each suite field nobody has chosen: Pro (Medium Gray) in the dark
-/// mode, Pro in the light, and the dark mode, with the Creative component set.
+/// What PhotoCraft shows for each suite field nobody has chosen: COSMIC in both modes,
+/// following the system light/dark mode, with the Creative component set.
 fn defaults() -> AppDefaults {
     let theme = |id: &str| ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default());
     AppDefaults {
         theme: ThemePair { light: theme(DEFAULT_LIGHT), dark: theme(DEFAULT_DARK) },
-        mode: ModeChoice::Dark,
+        mode: ModeChoice::System,
         size: Size::default(),
         set: ComponentSet::Creative,
         sizes: (**app_sizes()).clone(),
