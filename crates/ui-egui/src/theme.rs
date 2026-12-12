@@ -877,6 +877,11 @@ impl Tokens {
 
     /// Tokens for the active theme (stored in egui's context data by [`apply`]).
     pub fn get(ctx: &egui::Context) -> Tokens {
+        if craft::theme::cosmic_config::is_cosmic_unified() {
+            let dark = craft::theme::cosmic_config::read_cosmic_is_dark().unwrap_or(true);
+            let live = craft::theme::cosmic_config::live_cosmic_tokens(Some(dark));
+            return Tokens::from_resolved(&live, dark);
+        }
         ctx.data(|d| d.get_temp::<Tokens>(egui::Id::unique("photocraft-theme"))).unwrap_or_else(|| AppTheme::studio().tokens())
     }
 
@@ -1149,7 +1154,13 @@ pub fn apply(ctx: &egui::Context, theme: &AppTheme) {
     // Keep native windows at SystemDefault so macOS continues reporting OS appearance changes,
     // including when an integration or restored egui state pinned its own theme preference.
     ctx.set_theme(egui::ThemePreference::System);
-    let t = theme.tokens();
+    let t = if craft::theme::cosmic_config::is_cosmic_unified() {
+        let dark = craft::theme::cosmic_config::read_cosmic_is_dark().unwrap_or_else(|| theme.is_dark());
+        let live = craft::theme::cosmic_config::live_cosmic_tokens(Some(dark));
+        Tokens::from_resolved(&live, dark)
+    } else {
+        theme.tokens()
+    };
     ctx.data_mut(|d| d.insert_temp(egui::Id::unique("photocraft-theme"), t));
     let mut v = if t.dark() { Visuals::dark() } else { Visuals::light() };
     v.panel_fill = t.chrome;

@@ -524,6 +524,13 @@ impl Framework {
     pub(crate) fn theme_for(&self, id: &ThemeId, dark: bool, ctx: &egui::Context) -> AppTheme {
         #[cfg(test)]
         self.theme_resolves.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        if craft::theme::cosmic_config::is_cosmic_unified() {
+            let effective_dark = craft::theme::cosmic_config::read_cosmic_is_dark().unwrap_or(dark);
+            let def = craft::theme::cosmic_config::live_cosmic_theme();
+            let root = RootEnv::new().mode(if effective_dark { ModeChoice::Dark } else { ModeChoice::Light });
+            let resolved = resolve_sized(&def, root.appearance(ctx), None, &AppSizes::default());
+            return AppTheme::resolved(def, effective_dark, &resolved);
+        }
         if let Some(theme) = AppTheme::palette(id, dark) {
             return theme;
         }
